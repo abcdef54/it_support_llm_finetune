@@ -67,9 +67,13 @@ def build_vector_index(
     rebuild: bool = False,
 ) -> dict:
     """Index knowledge records into Chroma using LangChain embeddings."""
+    if batch_size <= 0:
+        raise ValueError("batch_size must be positive")
+
     root_path = Path(project_root)
     corpus_path = root_path / C.CORPUS_PATH
     records = load_corpus_records(corpus_path)
+    corpus_sha256 = hashlib.sha256(corpus_path.read_bytes()).hexdigest()
 
     client = get_chroma_client(root_path)
     existing_collections = {c.name for c in client.list_collections()}
@@ -103,11 +107,18 @@ def build_vector_index(
             )
 
     manifest = {
-        "fingerprint": calculate_fingerprint({"collection": C.COLLECTION_NAME, "total_records": len(records)}),
+        "fingerprint": calculate_fingerprint(
+            {
+                "collection": C.COLLECTION_NAME,
+                "total_records": len(records),
+                "corpus_sha256": corpus_sha256,
+            }
+        ),
         "configuration": {
             "collection": C.COLLECTION_NAME,
             "documents": len(records),
             "embedding_model": C.EMBEDDING_MODEL,
+            "corpus_sha256": corpus_sha256,
         },
         "embedding_dimension": 768,
     }

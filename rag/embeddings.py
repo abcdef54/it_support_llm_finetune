@@ -37,7 +37,7 @@ class Embedder:
     """LangChain-backed embedding wrapper for backward compatibility."""
 
     def __init__(self, root=C.PROJECT_ROOT, *, device=None, batch_size=C.EMBEDDING_BATCH_SIZE):
-        self.embeddings = get_embeddings(root, device=device)
+        self.embeddings = get_embeddings(root, device=device, batch_size=batch_size)
         self.dimension = 768
         self.batch_size = batch_size
         self.truncated_documents = 0
