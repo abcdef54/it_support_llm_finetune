@@ -41,6 +41,16 @@ def generate_batch(
         raise ValueError("Token limits must be positive")
     if tokenizer.padding_side != "left":
         raise ValueError("Batched causal generation requires left-padded tokenizer inputs")
+    for messages in batch_messages:
+        prompt_length = len(tokenizer.apply_chat_template(
+            messages, tokenize=True, add_generation_prompt=True,
+            enable_thinking=enable_thinking, return_dict=False,
+        ))
+        if prompt_length > max_input_tokens:
+            raise ValueError(
+                f"Prompt has {prompt_length} tokens, exceeding the {max_input_tokens}-token "
+                "input budget; it will not be silently truncated"
+            )
 
     inputs = tokenizer.apply_chat_template(
         batch_messages,

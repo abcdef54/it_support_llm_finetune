@@ -21,7 +21,12 @@ def require_training_hardware() -> dict:
 
     if not torch.cuda.is_available():
         raise RuntimeError("QLoRA training requires a CUDA GPU")
-    device = int(os.environ.get("LOCAL_RANK", "0"))
+    try:
+        device = int(os.environ.get("LOCAL_RANK", "0"))
+    except ValueError as exc:
+        raise RuntimeError(f"LOCAL_RANK must be an integer, got {os.environ.get('LOCAL_RANK')!r}") from exc
+    if device < 0 or device >= torch.cuda.device_count():
+        raise RuntimeError(f"LOCAL_RANK {device} is not a visible CUDA device")
     properties = torch.cuda.get_device_properties(device)
     memory_gib = properties.total_memory / 1024**3
     if memory_gib < MIN_GPU_MEMORY_GIB:

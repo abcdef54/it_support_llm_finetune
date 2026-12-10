@@ -103,6 +103,8 @@ def train(project_root: Path, resume_from_checkpoint: str | None = None, experim
         raise FileExistsError(f"Training output already exists: {output_dir}; use an explicit checkpoint to resume")
     if resume_from_checkpoint and not Path(resume_from_checkpoint).resolve().is_relative_to(output_dir.resolve()):
         raise ValueError("Resume checkpoint must belong to the selected experiment's output directory")
+    if resume_from_checkpoint and not Path(resume_from_checkpoint).is_dir():
+        raise FileNotFoundError(f"Resume checkpoint not found: {resume_from_checkpoint}")
     train_dataset, validation_dataset = load_datasets(train_path, validation_path)
     provenance = dataset_provenance(project_root, settings, experiment)
     model, tokenizer, hardware, targets, parameters = load_qlora_model()

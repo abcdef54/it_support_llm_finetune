@@ -29,11 +29,13 @@ def inspect_adapter(adapter_path: Path, model_id: str, revision: str, *, expecte
     #     raise ValueError(f"Adapter metadata does not identify the {expected_experiment} training experiment")
     targets = config.get("target_modules")
     if (config.get("peft_type") != "LORA" or config.get("task_type") != "CAUSAL_LM"
-            or not isinstance(config.get("r"), int) or config["r"] < 1
+            or not isinstance(config.get("r"), int) or isinstance(config.get("r"), bool) or config["r"] < 1
             or not isinstance(targets, list) or not targets
             or not all(isinstance(target, str) and target for target in targets)):
         raise ValueError("Adapter must contain a causal-LM LoRA configuration with target modules")
     saved_peft_version = config.get("peft_version")
+    if saved_peft_version is not None and not isinstance(saved_peft_version, str):
+        raise ValueError("Adapter peft_version must be a string")
     if saved_peft_version and Version(version("peft")) < Version(saved_peft_version):
         raise RuntimeError(f"Adapter requires PEFT >= {saved_peft_version}; installed version is {version('peft')}")
     return {
