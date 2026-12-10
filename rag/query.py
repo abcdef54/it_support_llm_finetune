@@ -28,7 +28,7 @@ from rag.retrieve import Retriever
 def load_tokenizer(root):
     from transformers import AutoTokenizer
 
-    cache = root / "data/raw/finetune_v2/tokenizer_cache"
+    cache = Path(root) / "data/raw/finetune_v2/tokenizer_cache"
     return AutoTokenizer.from_pretrained(
         BASE_MODEL_ID,
         revision=BASE_MODEL_REVISION,
@@ -49,6 +49,11 @@ def _messages_to_dicts(prompt_val):
 def generate(root, question, *, model="dex", rag=True, top_k=C.RAG_TOP_K, device=None):
     if model not in {"base", "dex"}:
         raise ValueError("Model must be base or dex")
+    if not isinstance(question, str) or not question.strip():
+        raise ValueError("A nonempty question is required")
+    if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
+        raise ValueError("top_k must be a positive integer")
+    root = Path(root)
 
     settings = for_experiment("dex_v2")
     adapter_path = root / settings.ADAPTER_PATH

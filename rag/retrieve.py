@@ -17,7 +17,7 @@ class Retriever:
     def __init__(self, root=C.PROJECT_ROOT, *, device=None, embeddings=None, embedder=None):
         self.root = Path(root)
         manifest_path = self.root / C.INDEX_PATH / "manifest.json"
-        self.manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+        self.manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
         import chromadb
         from chromadb.config import Settings
 
@@ -25,9 +25,20 @@ class Retriever:
             path=str(self.root / C.INDEX_PATH),
             settings=Settings(anonymized_telemetry=False),
         )
-        self.embeddings = embeddings or (
-            embedder.embeddings if hasattr(embedder, "embeddings") else get_embeddings(self.root, device=device)
-        )
+        existing = {collection.name for collection in self.client.list_collections()}
+        if C.COLLECTION_NAME not in existing:
+            raise FileNotFoundError(
+                f"Chroma collection '{C.COLLECTION_NAME}' does not exist; "
+                "build it first with: python -m rag.index --project-root . --rebuild"
+            )
+        if embeddings is not None:
+            self.embeddings = embeddings
+        elif embedder is not None:
+            if not hasattr(embedder, "embeddings"):
+                raise TypeError("embedder must expose an 'embeddings' attribute")
+            self.embeddings = embedder.embeddings
+        else:
+            self.embeddings = get_embeddings(self.root, device=device)
         self.vectorstore = Chroma(
             client=self.client,
             collection_name=C.COLLECTION_NAME,

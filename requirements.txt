@@ -17,3 +17,7 @@ langchain
 langchain-community
 langchain-chroma
 langchain-huggingface
+packaging
+numpy
+langchain-core
+tokenizers

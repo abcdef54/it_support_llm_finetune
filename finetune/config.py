@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from benchmark.baseline.config import BASE_MODEL_ID, BASE_MODEL_REVISION
 
+# Re-exported for finetune.model / finetune.train via this module.
+__all__ = ["BASE_MODEL_ID", "BASE_MODEL_REVISION"]
+
 EXPERIMENTS = {
     "dex_v2": {
         "train_dataset": "data/processed/finetune_v2/train.jsonl",

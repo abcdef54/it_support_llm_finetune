@@ -16,12 +16,14 @@ def prompt_tokens(tokenizer, messages):
 
 def build_context(question, records, tokenizer, *, max_context_tokens=C.RAG_MAX_CONTEXT_TOKENS,
                   max_input_tokens=MAX_INPUT_TOKENS):
-    if not question.strip() or max_context_tokens < 1 or max_input_tokens < 1:
+    if not isinstance(question, str) or not question.strip() or max_context_tokens < 1 or max_input_tokens < 1:
         raise ValueError("Question and positive context/input budgets are required")
     if prompt_tokens(tokenizer, messages_for(question, "")) > max_input_tokens:
         raise ValueError("User question exceeds input budget; it will not be silently truncated")
     context, used, skipped = "", [], []
     for record in records:
+        if record.get("source") not in {"stackoverflow", "techqa"}:
+            raise ValueError(f"Unknown retrieved record source: {record.get('source')!r}")
         label = "Stack Overflow" if record["source"] == "stackoverflow" else "IBM TechQA"
         passage = f"[{len(used) + 1}] {label} ({record['id']})\n{record['context_text']}"
         proposed = context + ("\n\n" if context else "") + passage

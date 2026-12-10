@@ -99,7 +99,7 @@ if __name__ == "__main__":
                         help="Select adapter, benchmark, and result directory; dex_v2 uses the new general-IT test")
     args = parser.parse_args()
     if args.smoke and args.rag:
-        parser.error("Use python -m rag.smoke for retrieval checks or python -m rag.query for explicit RAG generation")
+        parser.error("Use python -m rag.index --check / python -m rag.retrieve for retrieval checks or python -m rag.query for explicit RAG generation")
     print(smoke(args.project_root.resolve(), args.experiment, args.answer_batch_size) if args.smoke else run(
         args.project_root.resolve(), overwrite=args.overwrite, resume=args.resume, experiment=args.experiment,
         rag=args.rag, answer_batch_size=args.answer_batch_size))

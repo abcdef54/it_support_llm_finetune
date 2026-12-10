@@ -56,6 +56,8 @@ def bertscore_f1(
     device: str | None = None,
     scorer_class=None,
 ) -> list[float]:
+    if isinstance(batch_size, bool) or not isinstance(batch_size, int) or batch_size < 1:
+        raise ValueError("BERTScore batch_size must be a positive integer")
     if len(predictions) != len(references):
         raise ValueError("BERTScore predictions and references must have the same length")
     if not predictions:

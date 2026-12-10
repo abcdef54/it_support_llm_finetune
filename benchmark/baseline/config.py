@@ -26,6 +26,14 @@ def for_benchmark(benchmark: str = "general_it", *, answer_batch_size: int | Non
     if benchmark not in {"techqa", "general_it"}:
         raise ValueError(f"Unknown benchmark: {benchmark}")
     values = {name: value for name, value in globals().items() if name.isupper()}
+    if benchmark == "techqa":
+        values.update(
+            DATASET_KIND="techqa",
+            DATASET_PATH="data/processed/evaluation/techqa_benchmark.jsonl",
+            PREDICTIONS_PATH="results/base/predictions.jsonl",
+            METRICS_PATH="results/base/metrics.json",
+        )
+        values.pop("DATASET_MANIFEST_PATH", None)
     if benchmark == "general_it":
         values.update(
             DATASET_KIND="general_it",

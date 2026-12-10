@@ -6,7 +6,7 @@ from pathlib import Path
 from benchmark.baseline import config
 from benchmark.baseline.model import QwenGenerator
 from benchmark.common.config import JUDGE_MODEL_ID, JUDGE_MODEL_REVISION
-from benchmark.common.runner import _set_seed, run_benchmark
+from benchmark.common.runner import run_benchmark
 
 
 def run(project_root: Path, overwrite: bool = False, resume: bool = False, benchmark: str = "general_it", rag: bool = False,

@@ -30,6 +30,12 @@ def for_experiment(experiment: str = "dex_v2", *, answer_batch_size: int | None 
     if experiment not in {"dex", "dex_v2"}:
         raise ValueError(f"Unknown fine-tuned benchmark experiment: {experiment}")
     values = {name: value for name, value in globals().items() if name.isupper()}
+    if experiment == "dex":
+        values.update(
+            DATASET_KIND="techqa",
+            DATASET_PATH="data/processed/evaluation/techqa_benchmark.jsonl",
+        )
+        values.pop("DATASET_MANIFEST_PATH", None)
     if experiment == "dex_v2":
         general = baseline.for_benchmark("general_it")
         values.update(
